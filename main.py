@@ -4,10 +4,12 @@ import sys
 
 def solve_one(n, edges):
     # adjacency as parallel lists for speed
+    # Adjacency stores 2*w (the Gray-code neighbour update is +/-2w);
+    # diff init sums the 2w values and halves once.
     adj = [[] for _ in range(n)]
     for u, v, w in edges:
-        adj[u].append((v, w))
-        adj[v].append((u, w))
+        adj[u].append((v, 2 * w))
+        adj[v].append((u, 2 * w))
     if n <= 1:
         return 0
     # vertex 0 fixed in A; enumerate Gray code over vertices 1..n-1
@@ -15,9 +17,9 @@ def solve_one(n, edges):
     diff = [0] * n
     for v in range(n):
         s = 0
-        for _, w in adj[v]:
-            s += w
-        diff[v] = s
+        for _, tw in adj[v]:
+            s += tw
+        diff[v] = s // 2
     best = 0
     cut = 0
     in_a = [True] * n  # all in A initially
@@ -29,15 +31,15 @@ def solve_one(n, edges):
             # diff[v] itself is W(v,A)-W(v,B), independent of v's side: unchanged.
             cut += diff[v]
             dv = diff
-            for u, w in adj[v]:
-                dv[u] -= 2 * w
+            for u, tw in adj[v]:
+                dv[u] -= tw
             in_a[v] = False
         else:
             # v: B -> A. cut += -diff[v]; neighbours diff += 2w.
             cut -= diff[v]
             dv = diff
-            for u, w in adj[v]:
-                dv[u] += 2 * w
+            for u, tw in adj[v]:
+                dv[u] += tw
             in_a[v] = True
         if cut > best:
             best = cut

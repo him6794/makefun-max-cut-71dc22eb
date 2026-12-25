@@ -1,6 +1,15 @@
 import os
 import sys
 
+_FLIP_CACHE = {}
+
+def _flips(n):
+    f = _FLIP_CACHE.get(n)
+    if f is None:
+        f = [(i & -i).bit_length() for i in range(1, 1 << (n - 1))]
+        _FLIP_CACHE[n] = f
+    return f
+
 
 def solve_one(n, edges):
     # adjacency as parallel lists for speed
@@ -24,8 +33,7 @@ def solve_one(n, edges):
     cut = 0
     in_a = [True] * n  # all in A initially
     # Gray code: step i (1..2^(n-1)-1) flips vertex (ctz(i) + 1)
-    for i in range(1, 1 << (n - 1)):
-        v = (i & -i).bit_length()  # ctz(i)+1 -> vertex index
+    for v in _flips(n):
         if in_a[v]:
             # v: A -> B. cut += diff[v]; neighbours diff -= 2w.
             # diff[v] itself is W(v,A)-W(v,B), independent of v's side: unchanged.

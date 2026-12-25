@@ -33,22 +33,21 @@ def solve_one(n, edges):
     cut = 0
     in_a = [True] * n  # all in A initially
     # Gray code: step i (1..2^(n-1)-1) flips vertex (ctz(i) + 1)
+    _adj=adj; _diff=diff; _in=in_a
     for v in _flips(n):
-        if in_a[v]:
+        if _in[v]:
             # v: A -> B. cut += diff[v]; neighbours diff -= 2w.
             # diff[v] itself is W(v,A)-W(v,B), independent of v's side: unchanged.
-            cut += diff[v]
-            dv = diff
-            for u, tw in adj[v]:
-                dv[u] -= tw
-            in_a[v] = False
+            cut += _diff[v]
+            for u, tw in _adj[v]:
+                _diff[u] -= tw
+            _in[v] = False
         else:
             # v: B -> A. cut += -diff[v]; neighbours diff += 2w.
-            cut -= diff[v]
-            dv = diff
-            for u, tw in adj[v]:
-                dv[u] += tw
-            in_a[v] = True
+            cut -= _diff[v]
+            for u, tw in _adj[v]:
+                _diff[u] += tw
+            _in[v] = True
         if cut > best:
             best = cut
     return best
